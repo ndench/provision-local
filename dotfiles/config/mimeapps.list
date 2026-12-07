@@ -28,6 +28,8 @@ x-scheme-handler/slack=slack.desktop
 x-scheme-handler/claude=com.anthropic.Claude.desktop
 x-scheme-handler/codex=chatgpt.desktop
 x-scheme-handler/mailto=brave-browser.desktop
+application/vnd.openxmlformats-officedocument.wordprocessingml.document=libreoffice-writer.desktop
+text/csv=libreoffice-calc.desktop
 
 [Added Associations]
 inode/directory=exo-file-manager.desktop;
@@ -43,7 +45,7 @@ application/x-extension-shtml=firefox.desktop;firefox-developer-edition.desktop;
 application/xhtml+xml=firefox.desktop;firefox-developer-edition.desktop;firefoxdeveloperedition.desktop;
 application/x-extension-xhtml=firefox.desktop;firefox-developer-edition.desktop;firefoxdeveloperedition.desktop;
 application/x-extension-xht=firefox.desktop;firefox-developer-edition.desktop;firefoxdeveloperedition.desktop;
-application/pdf=google-chrome.desktop;firefox.desktop;firefoxdeveloperedition.desktop;
+application/pdf=brave-browser.desktop;firefox-developer-edition.desktop;google-chrome.desktop;firefox.desktop;firefoxdeveloperedition.desktop;
 text/plain=libreoffice-calc.desktop;
 image/svg+xml=feh.desktop;
 video/mp4=losslesscut-bin.desktop;vlc.desktop;
@@ -51,3 +53,4 @@ image/png=feh.desktop;
 image/jpeg=viewnior.desktop;com.github.aliencoweatcake.imageviewer.desktop;ephoto.desktop;nsxiv.desktop;pqiv.desktop;imv.desktop;feh.desktop;
 application/vnd.openxmlformats-officedocument.spreadsheetml.sheet=libreoffice-calc.desktop;
 text/csv=libreoffice-calc.desktop;
+application/vnd.openxmlformats-officedocument.wordprocessingml.document=libreoffice-writer.desktop;
