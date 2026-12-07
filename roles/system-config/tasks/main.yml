@@ -63,11 +63,76 @@
     dest: /etc/udev/rules.d/backlight.rules
     mode: "0644"
 
-- name: configure global DNS servers
+# DNS goes through systemd-resolved. The active servers are whichever profile
+# /etc/systemd/resolved.conf.d/20-dns-profile.conf links to: NextDNS (DoT) by
+# default, flipped with ~/bin/nextdns-toggle
+- name: remove old NetworkManager global DNS servers
+  ansible.builtin.file:
+    path: /etc/NetworkManager/conf.d/dns-servers.conf
+    state: absent
+  notify: reload NetworkManager
+
+- name: create resolved config directories
+  ansible.builtin.file:
+    path: "{{ item }}"
+    state: directory
+    mode: "0755"
+  loop:
+    - /etc/systemd/resolved.conf.d
+    - /etc/systemd/dns-profiles
+
+- name: configure resolved
   ansible.builtin.copy:
-    src: etc/NetworkManager/conf.d/dns-servers.conf
-    dest: /etc/NetworkManager/conf.d/dns-servers.conf
+    src: etc/systemd/resolved.conf.d/10-base.conf
+    dest: /etc/systemd/resolved.conf.d/10-base.conf
     mode: "0644"
+  notify: restart systemd-resolved
+
+- name: install DNS profiles
+  ansible.builtin.copy:
+    src: "etc/systemd/dns-profiles/{{ item }}"
+    dest: "/etc/systemd/dns-profiles/{{ item }}"
+    mode: "0644"
+  loop:
+    - nextdns.conf
+    - cloudflare.conf
+  notify: restart systemd-resolved
+
+- name: check the active DNS profile
+  ansible.builtin.stat:
+    path: /etc/systemd/resolved.conf.d/20-dns-profile.conf
+    follow: false
+  register: dns_profile
+
+# Only when missing, so a profile picked with nextdns-toggle survives make apply
+- name: default to the NextDNS profile
+  ansible.builtin.file:
+    src: /etc/systemd/dns-profiles/nextdns.conf
+    dest: /etc/systemd/resolved.conf.d/20-dns-profile.conf
+    state: link
+  when: not dns_profile.stat.exists
+  notify: restart systemd-resolved
+
+- name: enable systemd-resolved
+  ansible.builtin.systemd:
+    name: systemd-resolved
+    enabled: true
+    state: started
+
+- name: point resolv.conf at the resolved stub
+  ansible.builtin.file:
+    src: /run/systemd/resolve/stub-resolv.conf
+    dest: /etc/resolv.conf
+    state: link
+    force: true
+  notify: reload NetworkManager
+
+- name: hand NetworkManager DNS to resolved
+  ansible.builtin.copy:
+    src: etc/NetworkManager/conf.d/dns.conf
+    dest: /etc/NetworkManager/conf.d/dns.conf
+    mode: "0644"
+  notify: reload NetworkManager
 
 - name: disable ipv6
   ansible.builtin.copy:

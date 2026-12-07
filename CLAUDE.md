@@ -54,6 +54,7 @@ make rcup
 - A dedicated `aur_builder` user is created for AUR package operations
 - Swap is zram only (zswap disabled), with earlyoom as the OOM killer; systemd-oomd is deliberately unused because it kills whole cgroups and i3 runs every app in one session scope
 - Nvidia early KMS (mkinitcpio `MODULES`, `kms` hook removed) is required: without it Xorg can start before nvidia-drm and come up intel-only (black screen / dead dock monitors). It fits the 260M `/boot` because dropping `kms` removes nouveau's firmware
+- DNS goes through systemd-resolved (NetworkManager `dns=systemd-resolved`, `/etc/resolv.conf` is the stub). The servers come from `/etc/systemd/resolved.conf.d/20-dns-profile.conf`, a symlink to a profile in `/etc/systemd/dns-profiles/`: NextDNS over TLS by default, or plain Cloudflare. `nextdns-toggle on|off|status` switches it; Ansible only creates the link when it's missing, so the choice survives `make apply`. The NextDNS AUR/CLI client is deliberately not used (slow to connect)
 - Secrets are managed with Ansible Vault (password file: `.ansible_vault.pass`)
 - The Makefile auto-installs Ansible (pacman) and `requirements.yml` (the sudo role and the `kewlfft.aur` collection, pinned, into `.imported_roles/`) when missing or changed
 - Modules use FQCNs (`ansible.builtin.*`, `community.general.*`, `kewlfft.aur.aur`); lint with `ansible-lint` (installed from pacman; config in `.ansible-lint`)

@@ -1,0 +1,41 @@
+#!/usr/bin/env bash
+# Switch system DNS between NextDNS (DNS-over-TLS) and plain Cloudflare.
+# Repoints the systemd-resolved drop-in that the system-config role sets up.
+#
+#   nextdns-toggle           flip between on and off
+#   nextdns-toggle on|off    switch to NextDNS / Cloudflare
+#   nextdns-toggle status    show which one is active and test it
+
+set -euo pipefail
+
+link=/etc/systemd/resolved.conf.d/20-dns-profile.conf
+profiles=/etc/systemd/dns-profiles
+
+current() {
+    case "$(readlink "$link" 2>/dev/null)" in
+        */nextdns.conf) echo on ;;
+        */cloudflare.conf) echo off ;;
+        *) echo unknown ;;
+    esac
+}
+
+use() {
+    sudo ln -sfn "$profiles/$1.conf" "$link"
+    sudo systemctl restart systemd-resolved
+    echo "DNS: $1"
+}
+
+status() {
+    echo "NextDNS: $(current)"
+    resolvectl dns --no-pager | sed -n '1p'
+    # test.nextdns.io reports "ok" when this machine's lookups go through NextDNS
+    curl -s --max-time 5 -L https://test.nextdns.io | grep -E '"(status|protocol|profile)"' || true
+}
+
+case "${1:-toggle}" in
+    on) use nextdns ;;
+    off) use cloudflare ;;
+    toggle) [[ $(current) == on ]] && use cloudflare || use nextdns ;;
+    status) status ;;
+    *) echo "usage: $(basename "$0") [on|off|toggle|status]" >&2; exit 1 ;;
+esac
