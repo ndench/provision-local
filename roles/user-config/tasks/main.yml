@@ -65,6 +65,24 @@
     daemon_reload: true
   loop: "{{ user_timers }}"
 
+# Node versions come from each repo's mise.toml (fab-1 pins 26). Installing the
+# line up front saves a download on first use. Picks up new 26.x releases
+- name: install node 26 with mise
+  ansible.builtin.command: mise install node@26
+  register: mise_node
+  changed_when: "'installed 0 tools' not in mise_node.stderr"
+
+# gh stack: native GitHub PR stacks (fab-1's /build-checkpoint submits with it).
+# GH_TOKEN covers a fresh machine where `gh auth login` hasn't run yet
+- name: install gh extensions
+  ansible.builtin.command: "gh extension install {{ item }}"
+  args:
+    creates: "{{ ansible_facts.env.HOME }}/.local/share/gh/extensions/{{ item | basename }}"
+  environment:
+    GH_TOKEN: "{{ github_token }}"
+  loop:
+    - github/gh-stack
+
 # updates.sh comes from dotfiles/bin
 - name: check for updates on boot and hourly
   ansible.builtin.cron:

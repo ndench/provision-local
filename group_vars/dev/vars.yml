@@ -194,6 +194,7 @@ pacman_packages:
   - valkey
   - just
   - mise # ProcurePro tools, from ~/git/hyraiq/hyraiq-home/mise.toml
+  - pnpm # standalone binary, runs with whichever Node mise puts on PATH
   - bun
   - patchelf
   - debugedit
