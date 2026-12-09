@@ -1,0 +1,33 @@
+#!/usr/bin/env bash
+# Says why a reboot is needed after an upgrade, if it is. Exits 1 when it is, 0 when it isn't.
+# -q prints nothing. `make apply` runs it at the end; i3status shows the reboot-required pacman
+# hook's flag instead.
+#
+# Checks live state rather than what pacman did, so it also catches upgrades made outside Ansible:
+# - the running kernel's modules are gone (pacman deletes them when linux is upgraded), so new
+#   devices and modules can't load
+# - the loaded nvidia module doesn't match nvidia-utils: GL/GLX/CUDA fail (Zoom crashes on start)
+
+mode=$1
+reasons=()
+
+running=$(uname -r)
+if [[ ! -d /usr/lib/modules/$running ]]; then
+    reasons+=("kernel $running is running, but only $(ls /usr/lib/modules | paste -sd ' ') is installed")
+fi
+
+if [[ -r /sys/module/nvidia/version ]] && installed=$(pacman -Q nvidia-utils 2>/dev/null); then
+    loaded=$(</sys/module/nvidia/version)
+    installed=${installed#nvidia-utils }
+    installed=${installed%-*}
+    if [[ $loaded != "$installed" ]]; then
+        reasons+=("nvidia driver $loaded is loaded, but nvidia-utils $installed is installed")
+    fi
+fi
+
+(( ${#reasons[@]} )) || exit 0
+if [[ $mode != -q ]]; then
+    echo "Reboot needed:"
+    printf '  - %s\n' "${reasons[@]}"
+fi
+exit 1

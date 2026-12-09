@@ -1,0 +1,17 @@
+# Flags that a reboot is needed: an upgraded kernel deletes the running kernel's modules, and an
+# upgraded nvidia-utils won't talk to the old driver that's still loaded (GL apps like Zoom crash).
+# /run is a tmpfs, so the flag clears itself on reboot. i3status shows it; dotfiles/bin/needs-reboot
+# checks the same thing from live state.
+[Trigger]
+Operation=Install
+Operation=Upgrade
+Type=Package
+Target=linux
+Target=nvidia-open
+Target=nvidia-utils
+
+[Action]
+Description=Flagging that a reboot is needed
+When=PostTransaction
+NeedsTargets
+Exec=/bin/sh -c 'xargs echo upgraded: >> /run/reboot-required'

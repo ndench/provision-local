@@ -31,6 +31,19 @@
     mode: "0644"
     backup: true
 
+- name: create pacman hooks directory
+  ansible.builtin.file:
+    path: /etc/pacman.d/hooks
+    state: directory
+    mode: "0755"
+
+# Before the upgrade, so the upgrade below can trip it
+- name: flag when a reboot is needed
+  ansible.builtin.copy:
+    src: etc/pacman.d/hooks/reboot-required.hook
+    dest: /etc/pacman.d/hooks/reboot-required.hook
+    mode: "0644"
+
 - name: run system upgrade
   community.general.pacman:
     update_cache: true
@@ -62,12 +75,6 @@
 
 - name: run handlers now
   ansible.builtin.meta: flush_handlers
-
-- name: create pacman hooks directory
-  ansible.builtin.file:
-    path: /etc/pacman.d/hooks
-    state: directory
-    mode: "0755"
 
 - name: configure reflector pacman hook
   ansible.builtin.copy:

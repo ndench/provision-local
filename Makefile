@@ -29,6 +29,7 @@ dry-run: $(ANSIBLE) .imported_roles ## Show what would change, with diffs. Chang
 .PHONY: apply
 apply: $(ANSIBLE) .imported_roles ## Provision this machine for real
 	$(PLAYBOOK) -vv
+	@dotfiles/bin/needs-reboot || true
 
 ##@ Setup
 

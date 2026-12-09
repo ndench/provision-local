@@ -6,12 +6,22 @@ general {
         interval = 5
 }
 
+order += "path_exists reboot"
 order += "battery all"
 order += "disk /"
 order += "cpu_temperature 0"
 order += "load"
 order += "memory"
 order += "tztime local"
+
+# Set by the reboot-required pacman hook (roles/arch) after a kernel or nvidia upgrade.
+# /run is a tmpfs, so it clears on reboot. format_down = "" hides the block otherwise.
+path_exists reboot {
+        path = "/run/reboot-required"
+        format = "REBOOT NEEDED"
+        format_down = ""
+        color_good = "#FF0000"
+}
 
 battery all {
         format = "%status %percentage %remaining"
