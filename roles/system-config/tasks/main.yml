@@ -29,6 +29,13 @@
     dest: /etc/nsswitch.conf
     backup: true
 
+- name: draw emoji from the colour emoji font
+  ansible.builtin.copy:
+    src: etc/fonts/conf.d/45-color-emoji-only.conf
+    dest: /etc/fonts/conf.d/45-color-emoji-only.conf
+    mode: "0644"
+  notify: rebuild font cache
+
 - name: configure avahi
   ansible.builtin.template:
     src: etc/avahi/avahi-daemon.conf.j2
