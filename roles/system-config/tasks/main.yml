@@ -225,6 +225,38 @@
     mode: "0644"
   notify: restart docker
 
+- name: enable cups
+  ansible.builtin.systemd:
+    name: cups
+    enabled: true
+    state: started
+
+- name: list cups printers
+  ansible.builtin.command: lpstat -v
+  register: cups_queues
+  changed_when: false
+  failed_when: false # exits 1 when there are no printers yet
+
+# -m everywhere asks the printer for its capabilities, so it has to be reachable.
+# Don't fail the run when it isn't (e.g. on another network); it's added next time
+- name: add network printers
+  ansible.builtin.command: >-
+    lpadmin -p {{ item.name }} -E -D "{{ item.description }}"
+    -v {{ item.uri }} -m everywhere
+  loop: "{{ cups_printers }}"
+  when: ("device for " ~ item.name ~ ":") not in cups_queues.stdout
+  register: cups_added
+  changed_when: cups_added.rc == 0
+  failed_when: false
+
+- name: warn about printers that couldn't be added
+  ansible.builtin.debug:
+    msg: "Couldn't add printer {{ item.item.name }}: {{ item.stderr }}"
+  loop: "{{ cups_added.results }}"
+  loop_control:
+    label: "{{ item.item.name }}"
+  when: item.rc is defined and item.rc != 0
+
 #- name: configure X11 mouse config
 #  copy:
 #    src: etc/X11/xorg.conf.d/99-libinput-custom-config.conf

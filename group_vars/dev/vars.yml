@@ -93,6 +93,7 @@ pacman_packages:
   - autoconf
   - avahi
   - nss-mdns
+  - cups # driverless (IPP Everywhere) printing, see cups_printers
   - gnome-keyring
   - alacritty
   - kitty
@@ -308,3 +309,10 @@ local_dev_hosts:
 pritunl_key_id: 7568D9BB55FF9E5287D586017AE645C0CF8E292A
 
 github_token: "{{ vault_github_token }}"
+
+# Network printers added to CUPS as permanent driverless queues (lpadmin -m
+# everywhere). Find URIs with `avahi-browse -rt _ipp._tcp`
+cups_printers:
+  - name: Brother_MFC_L2820DW
+    description: Brother MFC-L2820DW
+    uri: ipp://BRWCC5EF8BA8F41.local:631/ipp/print
