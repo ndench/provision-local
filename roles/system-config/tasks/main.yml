@@ -139,6 +139,7 @@
     src: etc/sysctl.d/40-ipv6.conf
     dest: /etc/sysctl.d/40-ipv6.conf
     mode: "0644"
+  notify: reload sysctl
 
 - name: configure zram swap
   ansible.builtin.copy:
