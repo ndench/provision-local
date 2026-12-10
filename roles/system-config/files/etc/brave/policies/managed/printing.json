@@ -1,0 +1,3 @@
+{
+  "PrinterTypeDenyList": ["local", "extension", "privet", "cloud"]
+}

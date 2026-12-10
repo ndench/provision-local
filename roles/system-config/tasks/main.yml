@@ -224,6 +224,20 @@
     mode: "0644"
   notify: restart docker
 
+# No CUPS here, so print preview only ever offers Save as PDF; skip the slow
+# printer search (libcups browses mDNS until it times out) and show it at once
+- name: create brave policy directory
+  ansible.builtin.file:
+    path: /etc/brave/policies/managed
+    state: directory
+    mode: "0755"
+
+- name: skip printer discovery in brave print preview
+  ansible.builtin.copy:
+    src: etc/brave/policies/managed/printing.json
+    dest: /etc/brave/policies/managed/printing.json
+    mode: "0644"
+
 #- name: configure X11 mouse config
 #  copy:
 #    src: etc/X11/xorg.conf.d/99-libinput-custom-config.conf
