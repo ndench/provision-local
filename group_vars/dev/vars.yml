@@ -19,6 +19,7 @@ pacman_packages:
   #- laptop-detect
   #- polybar
   - noto-fonts-emoji
+  - ttf-bitstream-vera # default sans/serif: DejaVu's look without its b&w emoji
   # Packages from old install
   #- acpilight
   #- alsa-utils
