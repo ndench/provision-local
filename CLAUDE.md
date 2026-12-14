@@ -68,6 +68,8 @@ This repo provisions the machine you're running on, so commands act on the user'
 
 sudo needs a password, so Claude can't run it. When something needs root (installing a package, `make apply`), give the user the command to run in their own terminal, and don't suggest running it in the session with the `!` prefix.
 
+Don't guess at how a program behaves. Before you propose a fix, check how the program actually does it: read its source or official docs, and its config and bundled files (for example, the CSS font stack inside an Electron app's resources). Then check the live state against that. Each fix the user has to apply and test costs them a `make apply`, an app restart or a reboot, so a plausible theory that's wrong is expensive. In your answer, say which parts you confirmed (and where) and which are still untested. For example, the emoji font problem took three tries: the first two fixes worked in `fc-match` but not in Chromium. Reading Chromium's source showed it takes CSS `system-ui` from GTK's `gtk-font-name` and uses any glyph the first font has, without asking fontconfig.
+
 Don't reach for a long-running watcher script (an `exec_always` loop on i3 IPC, `xev`, polling) to fix desktop behaviour. Find a static fix first: i3 criteria (including the less obvious ones like `floating_from`, `window_role`, `machine`), app settings, or picom rules. For example, Zoom's popups are told apart by `floating_from="auto"`, not a size-checking watcher. If a watcher really is the only option, explain why and ask before adding one.
 
 ## Git
